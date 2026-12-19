@@ -1,6 +1,6 @@
 # Family Vault — Logical Data Model
 
-Status: Owner-approved R1 logical format for implementation planning (2026-12-19). No schema or migration has been implemented.
+Status: Owner-approved R1 logical format (2026-12-19). A strict version-1 browser codec is implemented on the isolated R1 branch; no migration has been implemented or specified for R1. Browser acceptance remains open.
 
 ## Design rules from project context
 
@@ -21,7 +21,7 @@ Status: Owner-approved R1 logical format for implementation planning (2026-12-19
 }
 ```
 
-This is the owner-approved **version-1 logical contract**, not yet implemented. A stable, opaque UUID v4 `vaultId` belongs in version 1; it identifies the vault, not a user or Google account. It is generated for a new vault, retained across saves/imports, and validated on import. The bank-account and loan field lists and INR amount representation are confirmed for R1; remaining technical validation work is tracked in [DECISIONS.md](./DECISIONS.md).
+This is the owner-approved **version-1 logical contract**. A strict reader/writer now exists in the R1 implementation branch; release/browser validation is still pending. A stable, opaque UUID v4 `vaultId` belongs in version 1; it identifies the vault, not a user or Google account. It is generated for a new vault, retained across saves/imports, and validated on import. The bank-account and loan field lists and INR amount representation are confirmed for R1; remaining technical validation work is tracked in [DECISIONS.md](./DECISIONS.md).
 
 ### Common record metadata
 

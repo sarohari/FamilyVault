@@ -6,7 +6,7 @@ This repository uses Specification-Driven Development (SDD) and the **installed*
 
 ## Current phase
 
-R1 foundational documents and the detailed R1 design are owner-approved for implementation planning. No application code, scaffold, dependency installation, authentication, encryption, cloud integration, or future-release feature is authorised by design approval alone. Write and review the R1 implementation plan before application code or dependencies. The first planned technical task is focused PDF-candidate compatibility validation; later-release features require their own specifications.
+R1 foundational documents, detailed design, and implementation plan are owner-approved. R1 implementation is underway in an isolated worktree using the owner's latest native/inline execution choice; do not dispatch per-task subagents. The first technical PDF-candidate check is recorded in [r1-pdfmake.md](./docs/validation/r1-pdfmake.md) and did not pass its adoption gate. Do not add a PDF application dependency or start PDF implementation until that gate is resolved. Authentication, encryption, cloud integration, and future-release features remain outside R1 and require their own specifications.
 
 ## SDD workflow
 
@@ -18,7 +18,7 @@ R1 foundational documents and the detailed R1 design are owner-approved for impl
 6. After plan review and approval, use the agreed execution method and relevant installed skills for small, test-driven increments and verification.
 7. Review results against requirements, update documentation/decision log, and only then consider the next release.
 
-The installed Superpowers design convention is `docs/superpowers/specs/YYYY-MM-DD-<topic>-design.md`; its plan convention is `docs/superpowers/plans/YYYY-MM-DD-<topic>.md`. These are file conventions, not executable commands. Follow current installed skill text if it changes. The local Git repository has been initialised but has no commits; do not claim commits, worktree setup, or a linked GitLab remote before verification.
+The installed Superpowers design convention is `docs/superpowers/specs/YYYY-MM-DD-<topic>-design.md`; its plan convention is `docs/superpowers/plans/YYYY-MM-DD-<topic>.md`. These are file conventions, not executable commands. Follow current installed skill text if it changes. The approved R1 documentation baseline was committed as `3db8365`; verify current commits, worktree, and remotes before making later claims.
 
 ## Scope controls
 
@@ -39,4 +39,4 @@ The installed Superpowers design convention is `docs/superpowers/specs/YYYY-MM-D
 
 ## Environment note
 
-At documentation start, this folder contained only [PROJECT_CONTEXT.md](./PROJECT_CONTEXT.md) and no app scaffold. Node.js and npm are installed. Git fails inside the sandbox with an `xcrun` path error but works outside it (`git version 2.54.0`); this is not evidence of a broken Command Line Tools installation. With owner authorisation, a local Git repository was initialised on `main`; verify its current commit/remote status before making later claims. No application scaffolding or dependency installation was part of the documentation-design phase.
+At documentation start, this folder contained only [PROJECT_CONTEXT.md](./PROJECT_CONTEXT.md) and no app scaffold. Node.js and npm are installed. Git fails inside the sandbox with an `xcrun` path error but works outside it (`git version 2.54.0`); this is not evidence of a broken Command Line Tools installation. With owner authorisation, a local Git repository was initialised on `main` and the approved documentation/plan baseline was committed before isolated R1 implementation began. Verify current commit/remote status before making later claims. No application scaffolding or dependency installation was part of the earlier documentation-design phase; both are now part of the separately approved implementation plan.
