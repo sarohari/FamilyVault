@@ -11,7 +11,7 @@ afterEach(() => vi.restoreAllMocks());
 describe('local vault files', () => {
   test('rejects over-limit files before reading or parsing', async () => {
     const file = new File([new Uint8Array(5_242_881)], 'oversize.json');
-    const read = vi.spyOn(FileReader.prototype, 'readAsText');
+    const read = vi.spyOn(FileReader.prototype, 'readAsArrayBuffer');
     await expect(readVaultFile(file)).rejects.toThrow(VaultSizeError);
     expect(read).not.toHaveBeenCalled();
   });
@@ -20,6 +20,17 @@ describe('local vault files', () => {
     await expect(readVaultFile(fileOf(JSON.stringify(empty)))).resolves.toEqual(empty);
     await expect(readVaultFile(fileOf('{'))).rejects.toThrow(VaultValidationError);
     await expect(readVaultFile(fileOf(JSON.stringify({ ...empty, schemaVersion: 2 })))).rejects.toThrow(VaultValidationError);
+  });
+
+  test('rejects malformed UTF-8 bytes instead of importing replacement characters', async () => {
+    const raw = JSON.stringify({ ...empty, bankAccounts: [{
+      id: '22222222-2222-4222-8222-222222222222',
+      createdAt: '2026-12-20T00:00:00.000Z', updatedAt: '2026-12-20T00:00:00.000Z',
+      institutionName: 'X',
+    }] });
+    const bytes = new TextEncoder().encode(raw);
+    bytes[raw.indexOf('"X"') + 1] = 0xff;
+    await expect(readVaultFile(new File([bytes], 'invalid-utf8.json'))).rejects.toThrow(/UTF-8/);
   });
 
   test('starts a non-identifying UTC download whose blob round trips', async () => {

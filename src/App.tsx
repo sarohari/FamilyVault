@@ -26,6 +26,7 @@ export default function App() {
   const [formError, setFormError] = useState<FormError>(null);
   const [dialog, setDialog] = useState<Dialog>(null);
   const [notice, setNotice] = useState('');
+  const [pendingJsonFilename, setPendingJsonFilename] = useState<string | null>(null);
   const [hasConfirmedDownload, setHasConfirmedDownload] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
   const pendingIntent = useRef<(() => void) | null>(null);
@@ -88,9 +89,14 @@ export default function App() {
     } catch (error) {
       if (error instanceof RecordValidationError) {
         const field = error.path.split('.').at(-1);
-        const label = fieldsFor(category).find((entry) => entry.key === field)?.label ?? 'Field';
-        const message = error.code === 'text' && (field === 'institutionName' || field === 'lenderName' || field === 'loanName') ? `${label} is required and must be within 200 characters.` : `${label} has an invalid value. Check the format or length.`;
-        setFormError({ field, message });
+        const editable = fieldsFor(category).find((entry) => entry.key === field);
+        const message = error.code === 'before-created-at'
+          ? 'This record was created later than this device clock. Check the device date and time before editing it.'
+          : error.code === 'text' && (field === 'institutionName' || field === 'lenderName' || field === 'loanName')
+            ? `${editable?.label} is required and must be within 200 characters.`
+            : editable ? `${editable.label} has an invalid value. Check the format or length.`
+              : `This record cannot be saved: ${error.message}`;
+        setFormError({ field: editable?.key, message });
       } else if (error instanceof VaultSizeError) {
         setFormError({ message: 'This change would exceed the 5 MiB vault file limit. Shorten the record before saving.' });
       } else throw error;
@@ -102,7 +108,8 @@ export default function App() {
     try {
       const token = startJsonDownload(current.vault, new Date(), current.revision);
       setSession(transition(current, { type: 'downloadStarted', revision: token.revision }));
-      setNotice('Download started. Confirm the file appeared in Downloads; earlier downloaded copies remain unchanged.');
+      setPendingJsonFilename(token.filename);
+      setNotice('JSON download started. Earlier downloaded copies remain unchanged.');
     } catch (error) {
       setNotice(error instanceof Error ? `Download could not start: ${error.message}` : 'Download could not start.');
     }
@@ -127,6 +134,7 @@ export default function App() {
 
   function startNew() {
     setSession(transition(sessionRef.current, { type: 'newVault', vault: createEmptyVault(newUuid()) }));
+    setPendingJsonFilename(null);
     setHasConfirmedDownload(false);
     setView('list'); setSelectedId(null); setDialog(null); setNotice('New vault started. Download a vault file to keep it.');
   }
@@ -135,8 +143,10 @@ export default function App() {
     if (!file) return;
     try {
       const vault = await readVaultFile(file);
-      if (isUnsaved(sessionRef.current)) { pendingImport.current = vault; setDialog('replace'); }
-      else replaceVault(vault);
+      guardDraft(() => {
+        if (isUnsaved(sessionRef.current)) { pendingImport.current = vault; setDialog('replace'); }
+        else replaceVault(vault);
+      });
     } catch (error) {
       setNotice(error instanceof Error ? `Could not open vault file: ${error.message}` : 'Could not open vault file.');
     }
@@ -144,6 +154,7 @@ export default function App() {
 
   function replaceVault(vault: VaultV1) {
     setSession(transition(sessionRef.current, { type: 'replaceVault', vault }));
+    setPendingJsonFilename(null);
     setHasConfirmedDownload(false);
     setCategory('bank'); setView('list'); setSelectedId(null); setDialog(null);
     pendingImport.current = null;
@@ -166,9 +177,9 @@ export default function App() {
     <header className="site-header"><div><p className="eyebrow">Personal records • R1</p><h1>Family Vault</h1><p>Bank accounts and loans in a file you control.</p></div><span className={isUnsaved(session) ? 'status dirty' : 'status'}>{isUnsaved(session) ? 'Unsaved changes' : hasConfirmedDownload ? 'All changes downloaded' : 'No unsaved edits'}</span></header>
     <p className="warning">Family Vault R1 is open access and unencrypted. Anyone with this device or a downloaded JSON/PDF can read the details. Do not enter passwords, PINs, CVVs or banking login details.</p>
     <FileActions onSave={() => guardDraft(doSave)} onNew={requestNew} onOpen={() => guardDraft(() => fileInput.current?.click())} onPdf={() => guardDraft(() => setDialog('pdf'))} />
-    <input ref={fileInput} className="sr-only" type="file" accept=".json,application/json" aria-label="Select vault file" onChange={(event) => { const file = event.target.files?.[0]; event.target.value = ''; void fileChosen(file); }} />
-    {session.pendingDownloadRevision !== null && <aside className="download-confirm"><p>{notice}</p><button onClick={() => { setSession(transition(sessionRef.current, { type: 'downloadConfirmed', revision: session.pendingDownloadRevision! })); setHasConfirmedDownload(true); setNotice('Download confirmed.'); }}>Yes, file appeared in Downloads</button><button onClick={() => { setSession(transition(sessionRef.current, { type: 'downloadCancelled' })); setNotice('Download not confirmed; changes remain unsaved.'); }}>No, keep unsaved</button></aside>}
-    {notice && session.pendingDownloadRevision === null && <p className="notice" role="status">{notice}</p>}
+    <input ref={fileInput} className="sr-only" type="file" accept=".json,application/json" aria-label="Select vault file" tabIndex={-1} onChange={(event) => { const file = event.target.files?.[0]; event.target.value = ''; void fileChosen(file); }} />
+    {session.pendingDownloadRevision !== null && <aside className="download-confirm" role="region" aria-label="JSON download confirmation"><p>Did the JSON vault file <strong>{pendingJsonFilename}</strong> appear in Downloads? A PDF does not count as a vault backup.</p><button onClick={() => { setSession(transition(sessionRef.current, { type: 'downloadConfirmed', revision: session.pendingDownloadRevision! })); setPendingJsonFilename(null); setHasConfirmedDownload(true); setNotice('JSON download confirmed.'); }}>Yes, named JSON vault file appeared in Downloads</button><button onClick={() => { setSession(transition(sessionRef.current, { type: 'downloadCancelled' })); setPendingJsonFilename(null); setNotice('JSON download not confirmed; changes remain unsaved.'); }}>No, keep unsaved</button></aside>}
+    {notice && <p className="notice" role="status">{notice}</p>}
     <CategoryTabs active={category} onSelect={chooseCategory} />
     {view === 'list' && <RecordList category={category} records={records} onAdd={beginAdd} onView={(id) => { setSelectedId(id); setView('detail'); }} />}
     {view === 'detail' && selected && <section className="detail-page" aria-label={`${title} details`}>

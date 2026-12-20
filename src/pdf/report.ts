@@ -40,7 +40,7 @@ function card<T extends RecordMeta>(section: string, record: T, fields: readonly
   const maySpanPages = estimatedLength > 900;
   const heading = `${section} • ${name}${maySpanPages ? ' (continued on later pages if needed)' : ''}`;
   const body: unknown[][] = [[
-    { text: heading, colSpan: 2, bold: true, fillColor: '#e9f3f7', margin: [7, 6, 7, 6] }, {},
+    { text: heading, colSpan: 2, bold: true, wordBreak: 'break-all', fillColor: '#e9f3f7', margin: [7, 6, 7, 6] }, {},
   ]];
   for (const [label, key] of values) {
     const value = record[key];

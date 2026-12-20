@@ -59,4 +59,19 @@ describe('R1 PDF report projection', () => {
     expect(text).toContain('headerRows');
     expect(text).toContain('continued on later pages if needed');
   });
+
+  test('maximum-length unbroken bank and loan names wrap inside their card headings', () => {
+    const wide = {
+      ...vault,
+      bankAccounts: [{ ...vault.bankAccounts[0], institutionName: 'W'.repeat(200) }],
+      loans: [{ ...vault.loans[0], loanName: 'W'.repeat(200) }],
+    };
+    const report = buildR1PdfDefinition(wide, generatedAt);
+    const cards = report.content.filter((node) => typeof node === 'object' && 'table' in node) as { table: { body: { text?: string; wordBreak?: string }[][] } }[];
+    expect(cards).toHaveLength(2);
+    for (const card of cards) {
+      expect(card.table.body[0][0].text).toContain('W'.repeat(200));
+      expect(card.table.body[0][0].wordBreak).toBe('break-all');
+    }
+  });
 });

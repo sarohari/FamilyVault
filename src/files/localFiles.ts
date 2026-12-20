@@ -7,12 +7,18 @@ const MAX_BYTES = 5_242_880;
 
 export async function readVaultFile(file: File): Promise<VaultV1> {
   if (file.size > MAX_BYTES) throw new VaultSizeError();
-  const raw = await new Promise<string>((resolve, reject) => {
+  const bytes = await new Promise<ArrayBuffer>((resolve, reject) => {
     const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result));
+    reader.onload = () => resolve(reader.result as ArrayBuffer);
     reader.onerror = () => reject(reader.error ?? new Error('Could not read the selected file.'));
-    reader.readAsText(file, 'UTF-8');
+    reader.readAsArrayBuffer(file);
   });
+  let raw: string;
+  try {
+    raw = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+  } catch {
+    throw new Error('Vault file is not valid UTF-8. The open vault was not changed.');
+  }
   return parseVaultJson(raw);
 }
 
