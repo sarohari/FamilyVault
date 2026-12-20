@@ -15,7 +15,7 @@
 ## Global Constraints
 
 - **Approval gate:** This plan must be reviewed and approved before application code, scaffolding, or dependency installation. Execution uses the installed Superpowers skills and an isolated worktree when appropriate; do not claim a commit, worktree, or remote without checking it.
-- **Git baseline:** Read-only check on 2026-12-19 found `main` with no commits and all documentation untracked. Before execution can create an isolated worktree, review/stage only the approved documentation and this plan for an initial baseline commit; recheck status first and do not include unrelated files. No GitLab remote has been verified.
+- **Git baseline:** Earlier read-only evidence found `main` with no commits and documentation untracked; the current sandbox's `git` command fails with the documented `xcrun` path error, so execution must recheck status outside the sandbox before making any claim. Before creating an isolated worktree, review/stage only the approved documentation and this plan for an initial baseline commit; do not include unrelated files. No GitLab remote has been verified.
 - **R1 scope:** No user ID, Gmail ID, password, authentication, encryption, cloud/Drive, attachments, sharing, or future-release categories. Only bank accounts, loans, CRUD, local JSON save/open, printable PDF download, and versioned format.
 - **Plaintext:** Warn before entry and JSON/PDF export. Never invite passwords, PINs, CVVs, or banking login details. No record-content network traffic or personal-data telemetry; synthetic fixtures only.
 - **Format:** `schemaVersion: 1`, UUID v4 `vaultId` and unique cross-category record IDs, canonical UTC millisecond `Z` metadata timestamps, date-only `YYYY-MM-DD` optional loan start date, strict unknown-field rejection, and non-destructive invalid/unsupported imports. Full bank and loan numbers are optional and preserved as strings.
@@ -67,22 +67,23 @@ File boundaries are plan proposals, not changes to the approved logical schema. 
 
 **Files:** Create `package.json`, lockfile, `vite.config.ts`, `tsconfig*.json`, `index.html`, `src/main.tsx`, `src/styles.css`, `src/vault/model.ts`, `src/vault/createVault.ts`, `src/vault/createVault.test.ts`.
 
-**Interfaces:** Produce `VaultV1`, `BankAccount`, `Loan`, and `RecordMeta` types matching [DATA_MODEL.md](../../../DATA_MODEL.md); `createEmptyVault(id: string): VaultV1`; `newUuid(): string` using browser `crypto.randomUUID()`.
+**Interfaces:** Produce `VaultV1`, `BankAccount`, `Loan`, and `RecordMeta` types matching [DATA_MODEL.md](../../../DATA_MODEL.md), plus `BankAccountFields = Omit<BankAccount, keyof RecordMeta>` and `LoanFields = Omit<Loan, keyof RecordMeta>`; `createEmptyVault(id: string): VaultV1`; `newUuid(): string` using browser `crypto.randomUUID()`.
 
-- [ ] **Step 1: Write failing tests** for `createEmptyVault(id)` returning `{schemaVersion: 1, vaultId: id, bankAccounts: [], loans: []}` and `newUuid()` returning canonical lowercase UUID v4 text. Run `npm test -- src/vault/createVault.test.ts` and observe failure.
+- [ ] **Step 1: Set up the minimal test runner** with the reviewed, pinned Vite/React/TypeScript and Vitest packages needed to run a focused test; create only configuration, an empty entry point, and the test file path. Record exact package versions and rationale. This is the approved execution phase, not a pre-approval action.
+- [ ] **Step 2: Write failing tests** for `createEmptyVault(id)` returning `{schemaVersion: 1, vaultId: id, bankAccounts: [], loans: []}` and `newUuid()` returning canonical lowercase UUID v4 text. Run `npm test -- src/vault/createVault.test.ts` and observe the missing implementation failure.
 
 ```ts
 expect(createEmptyVault('11111111-1111-4111-8111-111111111111')).toEqual({ schemaVersion: 1, vaultId: '11111111-1111-4111-8111-111111111111', bankAccounts: [], loans: [] });
 expect(newUuid()).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
 ```
-- [ ] **Step 2: Scaffold the smallest Vite React/TypeScript app** and configure Tailwind/Vitest/React Testing Library with reviewed, pinned versions. Implement only the model and empty-vault/UUID functions; no future fields or app features.
-- [ ] **Step 3: Run** `npm test -- src/vault/createVault.test.ts`, `npx tsc -b`, and `npm run build`; expect all to pass. Record chosen versions and dependency rationale in the lockfile/plan review notes, then commit only Task 2 files.
+- [ ] **Step 3: Implement the minimal model and empty-vault/UUID functions** and finish the Vite React/TypeScript scaffold with reviewed, pinned Tailwind and React Testing Library versions. No future fields or app features.
+- [ ] **Step 4: Run** `npm test -- src/vault/createVault.test.ts`, `npx tsc -b`, and `npm run build`; expect all to pass. Commit only Task 2 files.
 
 ### Task 3: Strict version-1 JSON codec
 
 **Files:** Create `src/vault/errors.ts`, `src/vault/codec.ts`, `src/vault/codec.test.ts`.
 
-**Interfaces:** `src/vault/errors.ts` exports `VaultValidationError` (field path/code) and `VaultSizeError`; `parseVaultJson(raw: string): VaultV1` throws `VaultValidationError`; `serializeVault(vault: VaultV1): string` writes canonical version-1 JSON. The codec does not read files or mutate session state.
+**Interfaces:** `src/vault/errors.ts` exports `VaultValidationError` (field path/code), `RecordValidationError` (field path/code), and `VaultSizeError`; `parseVaultJson(raw: string): VaultV1` throws `VaultValidationError`; `serializeVault(vault: VaultV1): string` writes canonical version-1 JSON. The codec does not read files or mutate session state.
 
 - [ ] **Step 1: Write failing tests** for empty/populated round trips, unknown root/record fields, malformed/missing/unsupported version, duplicate IDs across categories, invalid UUID/timestamps/calendar date, invalid required/optional text, 200/10,000-code-point limits, and canonical INR strings including the 15-digit cap. Use synthetic values and verify accepted leading zeroes survive.
 
@@ -99,7 +100,7 @@ expect(() => parseVaultJson(JSON.stringify({ ...syntheticVault, schemaVersion: 2
 
 **Files:** Create `src/vault/records.ts`, `src/vault/records.test.ts`.
 
-**Interfaces:** `createBankAccount(vault, fields, id, now): VaultV1`, `updateBankAccount(vault, id, fields, now): VaultV1`, `deleteBankAccount(vault, id): VaultV1`, and loan counterparts; throw `RecordValidationError` or `VaultSizeError` without mutating the input. `fields` are the approved category fields without record metadata.
+**Interfaces:** Consume Task 2's `BankAccountFields` and `LoanFields` types (category fields without metadata). `createBankAccount(vault: VaultV1, fields: BankAccountFields, id: string, now: string): VaultV1`, `updateBankAccount(vault: VaultV1, id: string, fields: BankAccountFields, now: string): VaultV1`, `deleteBankAccount(vault: VaultV1, id: string): VaultV1`, and the same three signatures for `LoanFields` using `createLoan`/`updateLoan`/`deleteLoan`; throw `RecordValidationError` or `VaultSizeError` without mutating the input.
 
 - [ ] **Step 1: Write failing tests** for add/view/edit/delete effects, immutable ID/`createdAt`, changed `updatedAt`, duplicate-ID rejection, optional-field omission, amount normalization (`12`→`"12.00"`, `12.5`→`"12.50"`), and errors that preserve the original vault. Include multibyte text at the exact serialized UTF-8 5 MiB boundary.
 
@@ -116,16 +117,16 @@ expect(nearLimitVault).toEqual(beforeAttempt);
 
 **Files:** Create `src/files/localFiles.ts`, `src/files/localFiles.test.ts`, `src/app/session.ts`, `src/app/session.test.ts`.
 
-**Interfaces:** `readVaultFile(file: File): Promise<VaultV1>` checks raw byte size before `parseVaultJson`; `startJsonDownload(vault: VaultV1, now: Date, revision: number): DownloadToken` initiates a Blob download and returns a token containing that snapshot revision and suggested filename. A pure `transition(state: SessionState, action: SessionAction): SessionState` tracks `{ vault, revision, confirmedRevision, draftDirty, pendingDownloadRevision }`; `isUnsaved(state)` is true when revisions differ or a draft is dirty. `SessionAction` includes `downloadConfirmed` with the exact snapshot revision, plus record commit, draft change/discard, new-vault, and validated-file replacement actions.
+**Interfaces:** `readVaultFile(file: File): Promise<VaultV1>` checks raw byte size before `parseVaultJson`; `startJsonDownload(vault: VaultV1, now: Date, revision: number): DownloadToken` initiates a Blob download and returns a token `{ id: string, revision: number, filename: string }`, where `id` uniquely identifies this attempt. A pure `transition(state: SessionState, action: SessionAction): SessionState` tracks `{ vault, revision, confirmedRevision, draftDirty, pendingDownload: DownloadToken | null }`; `isUnsaved(state)` is true when revisions differ or a draft is dirty. `SessionAction` includes `downloadStarted` and `downloadConfirmed` with the same token, plus record commit, draft change/discard, new-vault, and validated-file replacement actions. A new or opened vault invalidates any older pending token.
 
-- [ ] **Step 1: Write failing file tests** for >5 MiB rejection before parse, malformed/unsupported input errors, timestamped non-PII suggested filename, and download content that round-trips. Write failing session tests for cancelled import/new, draft guard, best-effort leave warning state, “Download started,” confirmation of the current snapshot, and confirmation after a newer edit/draft leaving unsaved state on.
+- [ ] **Step 1: Write failing file tests** for >5 MiB rejection before parse, malformed/unsupported input errors, timestamped non-PII suggested filename, and download content that round-trips. Write failing session tests for cancelled import/new, draft guard, best-effort leave warning state, “Download started,” confirmation of the current snapshot, confirmation after a newer edit/draft leaving unsaved state on, and a stale/duplicate confirmation that cannot confirm a different download.
 
 ```ts
 await expect(readVaultFile(overLimitSyntheticFile)).rejects.toThrow(VaultSizeError);
 expect(transition(newerEditState, { type: 'downloadConfirmed', revision: olderRevision }).confirmedRevision).toBeLessThan(newerEditState.revision);
 ```
 - [ ] **Step 2: Run** `npm test -- src/files/localFiles.test.ts src/app/session.test.ts`; expect failure before implementation.
-- [ ] **Step 3: Implement the file boundary and pure session transitions.** Never mutate the open session before full file validation and required user confirmation. Store records only in memory; no localStorage/IndexedDB. A failed or cancelled download cannot mark the vault saved.
+- [ ] **Step 3: Implement the file boundary and pure session transitions.** Match confirmation to the pending download token and snapshot revision; never treat an older, cancelled, blocked, or repeated confirmation as proof of a newer save. Never mutate the open session before full file validation and required user confirmation. Store records only in memory; no localStorage/IndexedDB.
 - [ ] **Step 4: Run** focused tests, typecheck, and build; expect pass. Commit only Task 5 files.
 
 ### Task 6: R1 category workspace and full-page CRUD forms
@@ -187,4 +188,4 @@ await expect(downloadR1Pdf(vaultWithUnsupportedScript, generatedAt)).rejects.toT
 
 ## Self-review and handoff
 
-Before execution, re-read the approved R1 specification and confirm each R1-01–R1-07 item maps to a task above; verify the file signatures are consistent across tasks and that Review Focus cases have explicit tests. This plan is a proposed execution argument, not permission to start. Owner review must confirm the plan, dependency list, and execution method; only then can the implementation skills, worktree setup, scaffold, or dependencies be used.
+Self-review compared the approved R1-01–R1-07 acceptance criteria and data contract with the task map above. The five Review Focus cases have owning tests or validation steps; the record error type, record-field types, and download-token handoff are now explicit across tasks. This plan is a proposed execution argument, not permission to start. Owner review must confirm the plan, dependency list, and execution method; only then can the implementation skills, worktree setup, scaffold, or dependencies be used.
