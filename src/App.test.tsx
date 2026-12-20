@@ -2,11 +2,14 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import App from './App';
 
+const pdfDownload = vi.hoisted(() => vi.fn(async () => {}));
+vi.mock('./pdf/download', () => ({ downloadR1Pdf: pdfDownload }));
+
 beforeEach(() => {
   vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:synthetic');
   vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
 });
-afterEach(() => { cleanup(); vi.restoreAllMocks(); });
+afterEach(() => { cleanup(); vi.restoreAllMocks(); pdfDownload.mockClear(); });
 
 function addBank(name = 'Example Bank') {
   fireEvent.click(screen.getByRole('button', { name: 'Add bank account' }));
@@ -126,5 +129,40 @@ describe('R1 category workspace', () => {
     expect(screen.getByText('Unsaved changes')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Yes, file appeared in Downloads' }));
     await waitFor(() => expect(screen.getByText('All changes downloaded')).toBeTruthy());
+  });
+
+  test('PDF warning precedes export and export never clears JSON unsaved state', async () => {
+    render(<App />);
+    addBank();
+    expect(screen.getByText('Unsaved changes')).toBeTruthy();
+    fireEvent.click(screen.getAllByRole('button', { name: 'Download PDF' })[0]);
+    expect(pdfDownload).not.toHaveBeenCalled();
+    expect(within(screen.getByRole('dialog')).getByText(/unencrypted/i)).toBeTruthy();
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Download unencrypted PDF' }));
+    await waitFor(() => expect(pdfDownload).toHaveBeenCalledOnce());
+    expect(screen.getByText('Unsaved changes')).toBeTruthy();
+    expect(screen.getByText(/PDF download started/i)).toBeTruthy();
+  });
+
+  test('changed draft must be explicitly discarded before PDF warning or export', () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Add bank account' }));
+    fireEvent.change(screen.getByLabelText('Institution name'), { target: { value: 'Draft Bank' } });
+    fireEvent.click(screen.getAllByRole('button', { name: 'Download PDF' })[0]);
+    expect(screen.getByText(/save this record or discard the draft/i)).toBeTruthy();
+    expect(pdfDownload).not.toHaveBeenCalled();
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Discard draft' }));
+    expect(within(screen.getByRole('dialog')).getByText(/unencrypted/i)).toBeTruthy();
+    expect(pdfDownload).not.toHaveBeenCalled();
+  });
+
+  test('PDF export failure is visible and leaves unsaved state intact', async () => {
+    pdfDownload.mockRejectedValueOnce(new Error('Bank accounts → Notes: U+6F22 cannot be rendered in the PDF.'));
+    render(<App />);
+    addBank();
+    fireEvent.click(screen.getAllByRole('button', { name: 'Download PDF' })[0]);
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Download unencrypted PDF' }));
+    await waitFor(() => expect(screen.getByRole('status').textContent).toContain('Bank accounts → Notes: U+6F22'));
+    expect(screen.getByText('Unsaved changes')).toBeTruthy();
   });
 });

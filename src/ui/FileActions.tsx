@@ -1,17 +1,16 @@
 import { useState } from 'react';
 
-export function FileActions({ onSave, onNew, onOpen, pdfAvailable = false, onPdf }: {
+export function FileActions({ onSave, onNew, onOpen, onPdf }: {
   onSave: () => void;
   onNew: () => void;
   onOpen: () => void;
-  pdfAvailable?: boolean;
   onPdf: () => void;
 }) {
   const [more, setMore] = useState(false);
   const actions = <>
     <button onClick={onNew}>New vault</button>
     <button onClick={onOpen}>Open vault file</button>
-    <button onClick={onPdf} disabled={!pdfAvailable} title={!pdfAvailable ? 'PDF export is pending compatibility validation' : undefined}>Download PDF</button>
+    <button onClick={onPdf}>Download PDF</button>
   </>;
   return <div className="file-actions">
     <p className="export-warning">JSON and PDF downloads are unencrypted. Keep downloaded files in a protected location; older copies remain on your device.</p>

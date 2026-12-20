@@ -4,6 +4,7 @@ import { createEmptyVault, newUuid } from './vault/createVault';
 import { RecordValidationError, createBankAccount, createLoan, deleteBankAccount, deleteLoan, updateBankAccount, updateLoan } from './vault/records';
 import { VaultSizeError } from './vault/errors';
 import { readVaultFile, startJsonDownload } from './files/localFiles';
+import { downloadR1Pdf } from './pdf/download';
 import { createSession, isUnsaved, transition, type SessionState } from './app/session';
 import { CategoryTabs, type Category } from './ui/CategoryTabs';
 import { RecordList } from './ui/RecordList';
@@ -12,7 +13,7 @@ import { FileActions } from './ui/FileActions';
 import { UnsavedDialog } from './ui/UnsavedDialog';
 
 type View = 'list' | 'detail' | 'form';
-type Dialog = 'draft' | 'new' | 'replace' | 'delete' | null;
+type Dialog = 'draft' | 'new' | 'replace' | 'delete' | 'pdf' | null;
 type FormError = { field?: string; message: string } | null;
 
 export default function App() {
@@ -107,6 +108,16 @@ export default function App() {
     }
   }
 
+  async function doPdf() {
+    setDialog(null);
+    try {
+      await downloadR1Pdf(sessionRef.current.vault, new Date().toISOString());
+      setNotice('PDF download started. This does not save the vault file or clear unsaved changes.');
+    } catch (error) {
+      setNotice(error instanceof Error ? `PDF download could not start: ${error.message}` : 'PDF download could not start.');
+    }
+  }
+
   function requestNew() {
     guardDraft(() => {
       if (isUnsaved(sessionRef.current)) setDialog('new');
@@ -154,7 +165,7 @@ export default function App() {
   return <main className="app-shell">
     <header className="site-header"><div><p className="eyebrow">Personal records • R1</p><h1>Family Vault</h1><p>Bank accounts and loans in a file you control.</p></div><span className={isUnsaved(session) ? 'status dirty' : 'status'}>{isUnsaved(session) ? 'Unsaved changes' : hasConfirmedDownload ? 'All changes downloaded' : 'No unsaved edits'}</span></header>
     <p className="warning">Family Vault R1 is open access and unencrypted. Anyone with this device or a downloaded JSON/PDF can read the details. Do not enter passwords, PINs, CVVs or banking login details.</p>
-    <FileActions onSave={() => guardDraft(doSave)} onNew={requestNew} onOpen={() => guardDraft(() => fileInput.current?.click())} onPdf={() => {}} />
+    <FileActions onSave={() => guardDraft(doSave)} onNew={requestNew} onOpen={() => guardDraft(() => fileInput.current?.click())} onPdf={() => guardDraft(() => setDialog('pdf'))} />
     <input ref={fileInput} className="sr-only" type="file" accept=".json,application/json" aria-label="Select vault file" onChange={(event) => { const file = event.target.files?.[0]; event.target.value = ''; void fileChosen(file); }} />
     {session.pendingDownloadRevision !== null && <aside className="download-confirm"><p>{notice}</p><button onClick={() => { setSession(transition(sessionRef.current, { type: 'downloadConfirmed', revision: session.pendingDownloadRevision! })); setHasConfirmedDownload(true); setNotice('Download confirmed.'); }}>Yes, file appeared in Downloads</button><button onClick={() => { setSession(transition(sessionRef.current, { type: 'downloadCancelled' })); setNotice('Download not confirmed; changes remain unsaved.'); }}>No, keep unsaved</button></aside>}
     {notice && session.pendingDownloadRevision === null && <p className="notice" role="status">{notice}</p>}
@@ -173,5 +184,6 @@ export default function App() {
     {dialog === 'new' && <UnsavedDialog title="Start a new vault?" actions={[{ label: 'Cancel', onClick: () => setDialog(null) }, { label: 'Save vault file', onClick: () => { setDialog(null); doSave(); } }, { label: 'Discard changes and start new', onClick: startNew, primary: true }]}>The current vault has unsaved changes. A download will leave it open; start a new vault separately.</UnsavedDialog>}
     {dialog === 'replace' && <UnsavedDialog title="Replace the open vault?" actions={[{ label: 'Cancel', onClick: () => { pendingImport.current = null; setDialog(null); } }, { label: 'Replace vault', onClick: () => { if (pendingImport.current) replaceVault(pendingImport.current); }, primary: true }]}>The selected file is valid. Replacing the open vault will discard unsaved changes; no records will be merged.</UnsavedDialog>}
     {dialog === 'delete' && <UnsavedDialog title={`Delete ${title}?`} actions={[{ label: 'Cancel', onClick: () => setDialog(null) }, { label: 'Confirm delete', onClick: confirmDelete, primary: true }]}>This removes the record from this browser session. Older downloaded files are unchanged.</UnsavedDialog>}
+    {dialog === 'pdf' && <UnsavedDialog title="Download PDF?" actions={[{ label: 'Cancel', onClick: () => setDialog(null) }, { label: 'Download unencrypted PDF', onClick: () => { void doPdf(); }, primary: true }]}>This PDF contains readable personal information, including full account and loan numbers. It is not encrypted. Keep the downloaded file in a protected location; downloading it does not save the JSON vault.</UnsavedDialog>}
   </main>;
 }
