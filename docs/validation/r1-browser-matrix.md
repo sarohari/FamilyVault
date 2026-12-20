@@ -1,33 +1,33 @@
 # R1 browser and release-readiness evidence (in progress)
 
-Status: **Not release-ready.** This file records actual checks, not assumed compatibility. The application PDF feature remains gated by [the PDF candidate check](./r1-pdfmake.md); no PDF dependency or implementation has been adopted. This is provisional Task 8 evidence and does not claim R1 acceptance.
+Status: **Not release-ready.** C-45 allowed R1 PDF implementation after the Noto Sans retry, without removing any required release check. This file distinguishes actual application observations, automated checks, and unverified targets. It does not claim R1 acceptance.
 
 ## Automated checks on the isolated implementation branch
 
-At the Task 6 commit (`2f42130`), `npm test` passed 31/31 tests in 6 files, `npx tsc -b` exited 0, and `npm run build` exited 0 (Vite 8.4.4; output JS 237.98 kB / 74.22 kB gzip and CSS 9.91 kB / 3.23 kB gzip). The local Vite server returned HTTP 200 on `127.0.0.1:5173` on 2026-12-19. This is not a browser-interaction pass.
+On 2026-12-20 after Task 7 commit `150cf4b`, `npm test` passed **40/40 tests in 8 files**; explicit `npx tsc -b` exited 0; `npm run build` exited 0 using Node 26.4.0, npm 11.17.0, and Vite 8.4.4. Production assets: initial JS 244.73 kB / 76.89 kB gzip, deferred pdfmake JS 847.14 kB / 314.88 kB gzip, CSS 9.96 kB / 3.25 kB gzip, and two local Noto Sans font files of 621,572 and 631,484 bytes. Vite reported a chunk-size warning for the deferred PDF chunk, not a build failure. The static distribution includes the font OFL and pdfmake MIT notices.
 
-Direct package versions are pinned in [package.json](../../package.json) and [package-lock.json](../../package-lock.json): React/React DOM 19.3.1, Vite 8.4.4, TypeScript 7.1.2, Tailwind CSS 4.3.5, Vitest 5.1.2, React Testing Library 16.3.3. The direct dependencies' installed package metadata declared MIT except TypeScript (Apache-2.0). No `pdfmake` application dependency is present.
+Direct package versions are pinned in [package.json](../../package.json) and [package-lock.json](../../package-lock.json), including `pdfmake@0.3.16`. The earlier Task 6 baseline had 31 tests and no PDF implementation; it has been superseded by these results.
 
 ## Required application browser matrix
 
 | Target | Actual application check | Result |
 | --- | --- | --- |
-| Chrome on macOS | Not yet exercised through an interactive browser. The integrated browser page request did not return; native computer/browser control reset before returning an inventory. Local HTTP 200 alone is not a UX result. | Open |
-| Safari on macOS | Not yet exercised for the application. The earlier PDF spike generated Safari blobs but did not establish download/print behavior. | Open |
-| Chrome on Android | No device/browser session available in the Task 1 check. | Open |
-| Safari on iPhone | No device/browser session available in the Task 1 check. | Open |
+| Chrome on macOS | **Chrome 159.0.8154.108, headless**, macOS 27.0 (26A428), Apple M5 Mac17,3. Synthetic browser UI created bank and loan records, downloaded version-1 JSON with full leading-zero numbers and IDs, kept unsaved status until download confirmation, preserved the earlier file after a newer edit, reopened both records, and rejected malformed JSON without replacing them. It downloaded actual one-page empty and four-page long-note PDFs with timestamp-only filenames; native PDFKit extraction matched every source character of the 10,000-code-point note after removing repeated page headers/footers, and all pages were rendered and inspected. Unsupported U+6F22 produced a field-specific error and no PDF. No page errors. Print preview, blocked-download behavior, and full keyboard pass were not verified on this revised app. Google listed .107/.108 as [stable on 2026-12-15](https://chromereleases.googleblog.com/2026/12/stable-channel-update-for-desktop_0515809033.html), but had [updated stable to .112/.113 by 2026-12-17](https://chromereleases.googleblog.com/2026/12/stable-channel-update-for-desktop_01147941507.html); therefore this installed patch does not satisfy the exact current-stable check. | **Partial**, not full R1 browser pass |
+| Safari on macOS | The installed Safari 27.0 (22625.1.29.11.27) was observed only in the earlier disposable `getBlob()` fixture, not through the current app. Safari UI control failed to attach in the retry; user-gesture download, print preview, and current-app workflows remain unverified. | **Open** |
+| Chrome on Android | No Android device or actual Chrome-on-Android session available. | **Open** |
+| Safari on iPhone | No iPhone device or actual Safari-on-iPhone session available. | **Open** |
 
-The PDF spike's observed versions and device identifiers are recorded in [its evidence](./r1-pdfmake.md). They must not be reused as application test passes. Exact current browser/OS/device versions, keyboard/touch behavior, download/open, print, pagination, and blocked/cancelled download observations are required for actual acceptance.
+Supplementary only: Chrome on macOS in a 390×844 touch-enabled mobile viewport exposed Save vault file and the More-menu actions, and downloaded an empty PDF. This is **Chromium emulation, not Chrome on Android or Safari on iPhone** and does not complete either required mobile row.
+
+The disposable PDF feasibility findings and font hashes remain in [the candidate report](./r1-pdfmake.md). The actual app check above supersedes its Chrome fixture result where tested; it does not promote any untested target to a pass. All browser exercises used synthetic records only, and downloaded scratch files were not committed.
 
 ## Acceptance coverage still required
 
-- R1-01–R1-03: no-sign-in entry, both categories, full CRUD, validation, delete cancel/confirm, changed-draft guards and leave warning in actual desktop/mobile browsers.
-- R1-04: candidate/font decision, faithful all-field PDF, empty and long-page layouts, INR/Latin/unsupported characters, actual download and print in required browsers.
-- R1-05–R1-06: local file save/reopen with stable IDs and leading zeroes, malformed/future/unknown/over-limit rejection without replacement, no overwrite promise, exact 5 MiB UTF-8 write boundary.
-- R1-07: visible plaintext warnings, truthful download confirmation, newer-edit/draft unsaved status, best-effort browser leave warning.
-
-Automated tests cover portions of these contracts; they do not replace the representative browser matrix. R1 cannot be called complete while the PDF gate or required browser rows remain open.
+- Complete real Safari macOS, Chrome Android, and Safari iPhone application workflows with exact versions/device models: entry, CRUD, form-draft guards, file save/reopen, PDF download, and print readability. Obtain actual device access or record a conscious release decision; emulation is supplementary.
+- In the revised app, check Chrome and Safari print preview, blocked/cancelled downloads, keyboard/touch interaction, and best-effort leave warnings. Current automated tests cover portions of these rules but are not a browser pass.
+- Verify additional invalid imports (future version, unknown fields, size limit) and draft/newer-edit confirmation paths in representative browsers. Domain/component tests already cover these cases; actual device evidence remains open.
+- Compare final observed behavior to R1-01–R1-07 in [the approved specification](../superpowers/specs/2026-12-19-r1-design.md) before declaring R1 accepted.
 
 ## Deployment preflight
 
-`git remote -v` returned no remotes in this worktree on 2026-12-19. No GitLab project URL or runner availability has been confirmed; no GitLab Pages base path, CI config, deployment, or publication has been attempted. This remains an explicit release-readiness blocker.
+`git remote -v` returned no remote on 2026-12-20. No GitLab project URL or runner availability has been confirmed, so no GitLab Pages base path, CI config, deployment, or publication was attempted. Deployment readiness remains open; do not invent a URL or claim publication.
