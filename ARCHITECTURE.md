@@ -4,7 +4,7 @@ Status: Approved R1 architecture direction (2026-12-19), with the owner-approved
 
 ## Context and constraints
 
-The application should be a static web app with all personal-record processing in the browser, no conventional application backend, and no central application database in the initial releases. React, TypeScript, Vite, and Tailwind CSS were preferred in [PROJECT_CONTEXT.md](./PROJECT_CONTEXT.md) and are now installed for R1. The owner replaced the original GitLab hosting preference with GitHub Pages; the linked remote is `https://github.com/sarohari/FamilyVault.git`. Hosting cost should remain close to zero. A public pre-release site is approved for device validation, but publication and release acceptance require separate evidence.
+The application should be a static web app with all personal-record processing in the browser, no conventional application backend, and no central application database in the initial releases. React, TypeScript, Vite, and Tailwind CSS were preferred in [PROJECT_CONTEXT.md](./PROJECT_CONTEXT.md) and are now installed for R1. The owner replaced the original GitLab hosting preference with GitHub Pages; the linked remote is `https://github.com/sarohari/FamilyVault.git`. Hosting cost should remain close to zero. A public pre-release site is deployed for device validation; [the browser matrix](./docs/validation/r1-browser-matrix.md) holds publication evidence and open R1 release gates.
 
 ## Approved R1 shape for planning
 
@@ -62,14 +62,14 @@ A future release must distinguish changes to the **logical vault schema**, an **
 
 ### Documentation-level stack check (2026-12-19)
 
-This was the documentation-level stack check before scaffolding. The pinned R1 stack has since been installed, tested, and built locally; deployment is not yet verified:
+This was the documentation-level stack check before scaffolding. The pinned R1 stack has since been installed, tested, built locally and deployed as a public pre-release preview; this is not R1 acceptance:
 
 - [Vite's guide](https://vite.dev/guide/) includes a `react-ts` template and requires Node.js 20.19+ or 22.12+; the locally observed Node.js 26.4.0 exceeds those floors. Exact package versions and browser behavior remain to be tested.
 - [Tailwind's Vite guide](https://tailwindcss.com/docs/installation/using-vite) documents the `@tailwindcss/vite` integration; do not assume older Tailwind configuration instructions apply.
 - [Vite's TypeScript guide](https://vite.dev/guide/features) says its transform does not type-check. The eventual build/CI validation must include an explicit TypeScript check in addition to bundling.
-- [Vite's GitHub Pages guide](https://vite.dev/guide/static-deploy.html) requires `base: '/FamilyVault/'` for this project site and an Actions build; [GitHub's Pages guidance](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site) notes that even a private repository's Pages site is publicly accessible. The owner approved a public pre-release site; the workflow and actual publication remain to be verified.
+- [Vite's GitHub Pages guide](https://vite.dev/guide/static-deploy.html) requires `base: '/FamilyVault/'` for this project site and an Actions build; [GitHub's Pages guidance](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site) notes that even a private repository's Pages site is publicly accessible. The owner approved a public pre-release site; the verified workflow and publication are recorded in [the browser matrix](./docs/validation/r1-browser-matrix.md).
 
-The original check was read-only, not a compatibility pass. Later R1 local tests and builds are recorded in [the browser matrix](./docs/validation/r1-browser-matrix.md); they do not prove GitHub Pages publication or the remaining Safari/mobile checks.
+The original check was read-only, not a compatibility pass. Later R1 tests, local builds and Pages publication are recorded in [the browser matrix](./docs/validation/r1-browser-matrix.md); publication does not prove the remaining Safari/mobile/print checks.
 
 ## Validation gates and deferred decisions
 
