@@ -1,10 +1,10 @@
 # Family Vault — Architecture Direction
 
-Status: Approved R1 architecture direction for implementation planning (2026-12-19). Preferred technologies are not yet validated or installed in this repository; this is not approval to implement application code.
+Status: Approved R1 architecture direction (2026-12-19), with the owner-approved GitHub Pages hosting change of 2026-12-20. R1 application implementation is underway; browser and deployment acceptance remain open.
 
 ## Context and constraints
 
-The application should be a static web app with all personal-record processing in the browser, no conventional application backend, and no central application database in the initial releases. GitLab Pages, React, TypeScript, Vite, and Tailwind CSS are preferences from [PROJECT_CONTEXT.md](./PROJECT_CONTEXT.md), not permission to skip technical validation. Hosting cost should remain close to zero. A local Git repository now exists, but there is no app scaffold, commit, or verified GitLab remote.
+The application should be a static web app with all personal-record processing in the browser, no conventional application backend, and no central application database in the initial releases. React, TypeScript, Vite, and Tailwind CSS were preferred in [PROJECT_CONTEXT.md](./PROJECT_CONTEXT.md) and are now installed for R1. The owner replaced the original GitLab hosting preference with GitHub Pages; the linked remote is `https://github.com/sarohari/FamilyVault.git`. Hosting cost should remain close to zero. A public pre-release site is approved for device validation, but publication and release acceptance require separate evidence.
 
 ## Approved R1 shape for planning
 
@@ -54,7 +54,7 @@ A future release must distinguish changes to the **logical vault schema**, an **
 ## Technical validation before implementation
 
 - Confirm current Vite/React/TypeScript/Tailwind compatibility and supported browser targets before adopting application package versions; record hands-on checks in the later owner-reviewed plan.
-- Confirm GitLab Pages base-path/build/deployment behavior and GitLab CI availability once the GitLab project URL and runner availability are known.
+- Verify GitHub Pages project-path assets, Actions build and HTTPS deployment against the confirmed repository; the hosting design and plan are in [the Pages design](./docs/superpowers/specs/2026-12-20-github-pages-design.md) and [its plan](./docs/superpowers/plans/2026-12-20-github-pages.md).
 - Verify mobile-browser file import/download and PDF generation/printing on the C-33 test matrix in [DECISIONS.md](./DECISIONS.md); avoid depending on browser APIs unavailable on target devices.
 - The first `pdfmake` check with bundled Roboto failed Latin glyph coverage and default long-note wrapping. A disposable Noto Sans/explicit-wrapping retry passed sampled Chrome download, content-integrity and native-render checks. C-45 approved that candidate; the R1 app now uses pinned `pdfmake@0.3.16` and local OFL Noto Sans font assets, loading the PDF engine only on export. Actual Chrome app downloads are recorded in [the browser matrix](./docs/validation/r1-browser-matrix.md), while Safari/mobile download/print verification remains an R1 release gate. Keep the PDF projection separate from the vault format and UI so a failed browser check can prompt a technology change without changing stored data. The [candidate evidence](./docs/validation/r1-pdfmake.md) and [official custom-font documentation](https://pdfmake.github.io/docs/fonts/custom-fonts-client-side/vfs/) describe the tested browser-font route.
 - Review any proposed dependencies for necessity, maintenance, licence, bundle impact, and security.
@@ -62,14 +62,14 @@ A future release must distinguish changes to the **logical vault schema**, an **
 
 ### Documentation-level stack check (2026-12-19)
 
-The preferred stack is plausible from current official documentation, **not yet installed, built, or deployed in this repository**:
+This was the documentation-level stack check before scaffolding. The pinned R1 stack has since been installed, tested, and built locally; deployment is not yet verified:
 
 - [Vite's guide](https://vite.dev/guide/) includes a `react-ts` template and requires Node.js 20.19+ or 22.12+; the locally observed Node.js 26.4.0 exceeds those floors. Exact package versions and browser behavior remain to be tested.
 - [Tailwind's Vite guide](https://tailwindcss.com/docs/installation/using-vite) documents the `@tailwindcss/vite` integration; do not assume older Tailwind configuration instructions apply.
 - [Vite's TypeScript guide](https://vite.dev/guide/features) says its transform does not type-check. The eventual build/CI validation must include an explicit TypeScript check in addition to bundling.
-- [Vite's GitLab Pages guide](https://vite.dev/guide/static-deploy.html) requires an appropriate `base` for a project subpath; [GitLab Pages documentation](https://docs.gitlab.com/user/project/pages/introduction/) describes static artifact publication through CI/CD. The actual `base` and CI job cannot be finalised until the GitLab project URL and runner availability are known.
+- [Vite's GitHub Pages guide](https://vite.dev/guide/static-deploy.html) requires `base: '/FamilyVault/'` for this project site and an Actions build; [GitHub's Pages guidance](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site) notes that even a private repository's Pages site is publicly accessible. The owner approved a public pre-release site; the workflow and actual publication remain to be verified.
 
-This is a read-only documentation check, not a successful compatibility test. No app scaffold, dependency, CI configuration, or GitLab remote has been created by it.
+The original check was read-only, not a compatibility pass. Later R1 local tests and builds are recorded in [the browser matrix](./docs/validation/r1-browser-matrix.md); they do not prove GitHub Pages publication or the remaining Safari/mobile checks.
 
 ## Validation gates and deferred decisions
 

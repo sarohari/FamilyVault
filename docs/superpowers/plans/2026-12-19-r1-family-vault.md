@@ -188,3 +188,7 @@ await expect(downloadR1Pdf(vaultWithUnsupportedScript, generatedAt)).rejects.toT
 ## Self-review and handoff
 
 Before execution, re-read the approved R1 specification and confirm each R1-01–R1-07 item maps to a task above; verify the file signatures are consistent across tasks and that Review Focus cases have explicit tests. This plan is a proposed execution argument, not permission to start. Owner review must confirm the plan, dependency list, and execution method; only then can the implementation skills, worktree setup, scaffold, or dependencies be used.
+
+## Hosting amendment (owner-approved 2026-12-20)
+
+The owner replaced GitLab Pages with GitHub Pages after R1 implementation started. Historical GitLab references above describe the original approved plan, not current deployment instructions. Task 8's deployment preflight is superseded by [the GitHub Pages design](../specs/2026-12-20-github-pages-design.md) and [implementation plan](./2026-12-20-github-pages.md). R1's product scope and browser release gates are unchanged.

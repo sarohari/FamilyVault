@@ -103,8 +103,8 @@ Preferred approach:
 - React and TypeScript.
 - Vite.
 - Tailwind CSS.
-- GitLab Pages for hosting.
-- GitLab repository and CI/CD.
+- GitHub Pages for hosting (owner changed the earlier GitLab preference on 2026-12-20).
+- GitHub repository and Actions for CI/CD.
 - Browser-based data processing.
 - Local file storage in R1.
 - Google Identity Services in R2.
@@ -207,7 +207,7 @@ The immediate goal is a well-specified R1 ready for implementation, without prem
 
 ## 10. Hosting and Cost Constraints
 
-- Prefer GitLab Pages for static hosting.
+- Use GitHub Pages for static hosting (owner-approved change on 2026-12-20).
 - Avoid application servers and central databases.
 - Keep infrastructure costs as close to zero as possible.
 - Prefer free and open-source libraries.
