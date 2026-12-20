@@ -6,7 +6,7 @@ This repository uses Specification-Driven Development (SDD) and the **installed*
 
 ## Current phase
 
-R1 foundational documents, detailed design, and implementation plan are owner-approved. R1 implementation is underway in an isolated worktree using the owner's latest native/inline execution choice; do not dispatch per-task subagents. The first technical PDF-candidate check is recorded in [r1-pdfmake.md](./docs/validation/r1-pdfmake.md) and did not pass its adoption gate. Do not add a PDF application dependency or start PDF implementation until that gate is resolved. Authentication, encryption, cloud integration, and future-release features remain outside R1 and require their own specifications.
+R1 foundational documents, detailed design, and implementation plan are owner-approved. R1 implementation is underway in an isolated worktree using the owner's latest native/inline execution choice; do not dispatch per-task subagents. The PDF candidate checks are recorded in [r1-pdfmake.md](./docs/validation/r1-pdfmake.md). Under the owner's C-45 decision, Task 7 may implement the tested Noto Sans/pdfmake approach now; the remaining Safari/mobile and print checks gate R1 release, not implementation. Authentication, encryption, cloud integration, and future-release features remain outside R1 and require their own specifications.
 
 ## SDD workflow
 

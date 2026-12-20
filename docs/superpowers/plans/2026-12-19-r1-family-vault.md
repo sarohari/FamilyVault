@@ -23,7 +23,7 @@
 - **Size/files:** Reject imports over 5 MiB (5 × 1,048,576 bytes) before parsing. Reject a record commit whose serialized UTF-8 JSON would exceed that ceiling. Suggest `family-vault-YYYYMMDDTHHmmssZ.json` and `family-vault-report-YYYYMMDDTHHmmssZ.pdf` using UTC and no record data.
 - **UX:** Category tabs, full-page add/edit forms, visible unsaved state. On phones, Save vault file stays visible; More contains New vault, Open vault file, Download PDF. Changed form drafts must be saved or explicitly discarded before leaving/exporting. A PDF reflects committed in-memory edits but never clears JSON unsaved state.
 - **Save truth:** Say “Download started,” not “File saved.” Clear JSON unsaved state only after the user confirms the download appeared and no newer edit/draft exists. Browser leave/reload warning is best-effort.
-- **PDF:** Portrait record cards, all R1 fields, long-content pagination, empty-vault messages, English/Latin text and INR glyph. Unsupported characters cause an actionable error, never silent replacement. Adopt `pdfmake` only after Task 1 passes.
+- **PDF:** Portrait record cards, all R1 fields, long-content pagination, empty-vault messages, English/Latin text and INR glyph. Unsupported characters cause an actionable error, never silent replacement. C-45 permits the tested `pdfmake@0.3.16`/OFL Noto Sans/explicit-wrapping approach for Task 7; remaining browser checks gate R1 release.
 - **Browser gate:** Record actual versions/device models for current stable Chrome and Safari on macOS, Chrome on Android, and Safari on iPhone. No paid testing service without owner approval. GitLab project URL and runner availability are not yet verified.
 
 ## Review Focus
@@ -159,7 +159,7 @@ expect(JSON.stringify(buildR1PdfDefinition(emptyVault, generatedAt))).toContain(
 await expect(downloadR1Pdf(vaultWithUnsupportedScript, generatedAt)).rejects.toThrow();
 ```
 - [ ] **Step 2: Run** `npm test -- src/pdf/report.test.ts src/pdf/download.test.ts src/App.test.tsx`; expect failure before implementation.
-- [ ] **Step 3: Implement the PDF projection** with the Task 1-validated library/font. Keep it read-only and separate from JSON serialization. Stop export rather than replacing unsupported text; use the confirmed timestamped filename and plaintext warning.
+- [ ] **Step 3: Implement the PDF projection** with the C-45-selected `pdfmake@0.3.16`/OFL Noto Sans/explicit-wrapping approach. Keep it read-only and separate from JSON serialization. Stop export rather than replacing unsupported text; use the confirmed timestamped filename and plaintext warning. Safari/mobile compatibility remains a Task 8 release check, not a Task 7 precondition.
 - [ ] **Step 4: Run** focused tests, typecheck, and build; expect pass. Manually inspect the PDF with synthetic long/empty cases; commit Task 7 files only.
 
 ### Task 8: Browser acceptance, deployment preflight, and documentation alignment
